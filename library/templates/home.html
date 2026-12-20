@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+header {
+    background: linear-gradient(120deg, #0f172a, #1e40af);
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+}
+header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+nav {
+    background: #172554;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+nav a:hover {
+    color: #facc15;
+}
+nav form {
+    margin: 0;
+}
+.logout {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.logout:hover {
+    background: #991b1b;
+}
+.container {
+    width: 92%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+.card {
+    padding: 25px;
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 5px 15px #00000015;
+    transition: 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+}
+.card h2 {
+    font-size: 36px;
+    margin: 12px 0;
+}
+.blue { background: #2563eb; }
+.green { background: #15803d; }
+.orange { background: #c2410c; }
+.purple { background: #7c3aed; }
+.red { background: #dc2626; }
+.teal { background: #0f766e; }
+
+.section {
+    background: white;
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px #00000010;
+    overflow-x: auto;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+input:focus {
+    outline: 2px solid #2563eb;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th {
+    background: #1e3a8a;
+    color: white;
+}
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+tbody tr:hover {
+    background: #eff6ff;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+.button {
+    background: #2563eb;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.button:hover {
+    background: #1e40af;
+}
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Library Management System</h1>
+    <p>Digital Library Dashboard</p>
+    <p>Welcome, {{ request.user.username }}</p>
+</header>
+
+<nav>
+    <a href="/">Dashboard</a>
+    <a href="/admin/library/book/">Books</a>
+    <a href="/admin/library/student/">Students</a>
+    <a href="/admin/library/issuebook/">Issue &amp; Return</a>
+    <a href="/admin/">Admin Panel</a>
+
+    <form method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout">
+            Logout
+        </button>
+    </form>
+</nav>
+
+<main class="container">
+
+    <h2>Library Overview</h2>
+
+    <div class="cards">
+
+        <div class="card blue">
+            📚 Total Books
+            <h2>{{ total_books }}</h2>
+        </div>
+
+        <div class="card green">
+            👨‍🎓 Total Students
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div class="card orange">
+            📖 Issued Books
+            <h2>{{ issued_books }}</h2>
+        </div>
+
+        <div class="card purple">
+            ✅ Available Books
+            <h2>{{ available_books }}</h2>
+        </div>
+
+        <div class="card red">
+            ⚠️ Overdue Books
+            <h2>{{ overdue_books }}</h2>
+        </div>
+
+        <div class="card teal">
+            💰 Total Fine
+            <h2>₹{{ total_fine }}</h2>
+            <small>₹5 per overdue day</small>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Book Catalogue</h2>
+
+        <input type="search"
+               id="search"
+               placeholder="Search by book, author or ISBN..."
+               aria-label="Search books">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Book Name</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Total Copies</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookTable">
+
+                {% for book in books %}
+                <tr class="book-row">
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.isbn }}</td>
+                    <td>{{ book.quantity }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No books found.</td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+        <p id="noResults" hidden>
+            No matching books found.
+        </p>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Quick Actions</h2>
+
+        <div class="actions">
+
+            <a class="button" href="/admin/library/book/add/">
+                + Add Book
+            </a>
+
+            <a class="button" href="/admin/library/student/add/">
+                + Add Student
+            </a>
+
+            <a class="button" href="/admin/library/issuebook/add/">
+                Issue Book
+            </a>
+
+            <a class="button" href="/admin/library/issuebook/">
+                Manage Returns &amp; Fines
+            </a>
+
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Library Management System
+</footer>
+
+<script>
+const search = document.getElementById("search");
+const rows = document.querySelectorAll(".book-row");
+const noResults = document.getElementById("noResults");
+
+search.addEventListener("input", function () {
+    const value = this.value.toLowerCase().trim();
+    let matches = 0;
+
+    rows.forEach(function (row) {
+        const text = row.textContent.toLowerCase();
+        const found = text.includes(value);
+        row.hidden = !found;
+
+        if (found) {
+            matches++;
+        }
+    });
+
+    noResults.hidden = matches > 0 || rows.length === 0;
+});
+</script>
+
+</body>
+</html>
